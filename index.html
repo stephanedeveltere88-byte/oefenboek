@@ -1536,6 +1536,7 @@ function voorraad(prof,prog){
   if(m.includes("wiskunde")){const d=(prog.wi&&prog.wi.q)||{};out.wi={name:"Wiskunde",total:WI_EX.length,done:WI_EX.filter(x=>d[x.id]).length,unit:"oefeningen"}}
   if(m.includes("engels")){const d=(prog.en&&prog.en.x)||{};const all=EN_U.flatMap(u=>u.oefeningen);out.en={name:"Engels",total:all.length,done:all.filter(x=>d[x.id]).length,unit:"oefeningen"}}
   if(m.includes("spelling")){const d=(prog.sp&&prog.sp.w)||{};out.sp={name:"Spelling (dictee)",total:SP_U.reduce((s,u)=>s+u.woorden.length,0),done:Object.values(d).filter(x=>x.box>0).length,unit:"woorden"}}
+  if(m.includes("fransgram")){const d=(prog.fg&&prog.fg.x)||{};out.fg={name:"Frans grammatica",total:FG_U.reduce((s,u)=>s+u.oefeningen.length,0),done:Object.values(d).filter(x=>x.box>0).length,unit:"oefeningen"}}
   if(m.includes("fransluisteren")){const d=(prog.fl&&prog.fl.done)||{};out.fl={name:"Frans luisteren",total:FL_TEXTS.length,done:FL_TEXTS.filter(t=>d[t.id]).length,unit:"teksten"}}
   Object.values(out).forEach(v=>{v.left=v.total-v.done;v.st=v.total&&v.left/v.total<=.1||v.left<=1?"bad":v.total&&v.left/v.total<=.3||v.left<=3?"sun":"ok"});
   return out;
@@ -1593,6 +1594,9 @@ function renderMenu(){
       <span class="pill ${Object.keys((S.progress.fl&&S.progress.fl.done)||{}).length?"ok":""}">${Object.keys((S.progress.fl&&S.progress.fl.done)||{}).length?`${Object.keys(S.progress.fl.done).length} teksten beluisterd`:"Nog niet geoefend"}</span></button>`:""}
     ${has("italiaans")?`<button class="tile live" data-act="italiaans"><span class="lzico" aria-hidden="true">🇮🇹</span><h3>Italiaans</h3><p class="muted small">Voor op reis: woorden, zinnen en uitspraak, les per les.</p>
       <span class="pill ${Object.keys((S.progress.it&&S.progress.it.w)||{}).length?"ok":""}">${Object.keys((S.progress.it&&S.progress.it.w)||{}).length+Object.keys((S.progress.it&&S.progress.it.x)||{}).length?`${Object.values((S.progress.it&&S.progress.it.w)||{}).reduce((s,x)=>s+x.n,0)+Object.values((S.progress.it&&S.progress.it.x)||{}).reduce((s,x)=>s+x.n,0)} vragen geoefend`:"Nog niet geoefend"}</span></button>`:""}
+    ${has("fransgram")?(()=>{const g=S.progress.fg||{},n=Object.values(g.x||{}).reduce((s,x)=>s+x.n,0)+Object.values(g.w||{}).reduce((s,x)=>s+x.n,0);
+      return`<button class="tile live" data-act="fransgram"><span class="lzico" aria-hidden="true">🇫🇷</span><h3>Frans grammatica</h3><p class="muted small">Vervoegen, un/une en le/la, vraagwoorden, antwoorden in een zin, getallen en dictee.</p>
+      <span class="pill ${n?"ok":""}">${n?n+" vragen geoefend":"Nog niet geoefend"}</span></button>`})():""}
     ${has("spelling")?`<button class="tile live" data-act="spelling"><span class="lzico" aria-hidden="true">✏️</span><h3>Spelling en dictee</h3><p class="muted small">Luister naar een woord en schrijf het juist. Meervoud en enkelvoud in zinnen.</p>
       <span class="pill ${Object.keys((S.progress.sp&&S.progress.sp.w)||{}).length+Object.keys((S.progress.sp&&S.progress.sp.x)||{}).length?"ok":""}">${Object.keys((S.progress.sp&&S.progress.sp.w)||{}).length+Object.keys((S.progress.sp&&S.progress.sp.x)||{}).length?`${Object.values((S.progress.sp&&S.progress.sp.w)||{}).reduce((s,x)=>s+x.n,0)+Object.values((S.progress.sp&&S.progress.sp.x)||{}).reduce((s,x)=>s+x.n,0)} vragen geoefend`:"Nog niet geoefend"}</span></button>`:""}
     ${has("engels")?`<button class="tile live" data-act="engels"><span class="lzico" aria-hidden="true">🇬🇧</span><h3>Engels</h3><p class="muted small">Woordjes, grammatica en uitleg per unit (New Ace 2.1).</p>
@@ -3612,7 +3616,7 @@ async function saveOuder(f,self){
   if(self&&pin)S.pin=pin;editOuder=null;await openParent(S.pin,S.puser);if(!(fd.get("invite")))flash("Opgeslagen.");
 }
 
-const MODULES=[["kangoeroe","Kangoeroe Koala (lager)"],["wallabie","Kangoeroe Wallabie (1ste-2de sec.)"],["frans","Frans"],["lezen","Lezen"],["begrijpend","Begrijpend lezen"],["latijn","Latijn"],["fransluisteren","Frans luisteren"],["wiskunde","Wiskunde (rekenen met letters)"],["wiskunde6","Wiskunde 6de leerjaar (per hoofdstuk)"],["engels","Engels (New Ace 2.1)"],["italiaans","Italiaans (beginners, op reis)"],["spelling","Spelling en dictee (Nederlands)"],["geenpunten","Geen punten en beloningen"]];
+const MODULES=[["kangoeroe","Kangoeroe Koala (lager)"],["wallabie","Kangoeroe Wallabie (1ste-2de sec.)"],["frans","Frans"],["lezen","Lezen"],["begrijpend","Begrijpend lezen"],["latijn","Latijn"],["fransluisteren","Frans luisteren"],["wiskunde","Wiskunde (rekenen met letters)"],["wiskunde6","Wiskunde 6de leerjaar (per hoofdstuk)"],["engels","Engels (New Ace 2.1)"],["italiaans","Italiaans (beginners, op reis)"],["spelling","Spelling en dictee (Nederlands)"],["fransgram","Frans grammatica (contact 1–5)"],["geenpunten","Geen punten en beloningen"]];
 function kidsPanel(P){
   const row=(k,asForm)=>asForm?`<form class="kidform" data-kid="${esc(editKid)}">
       <label>Gebruikersnaam<input name="id" value="${esc(k.id)}" autocapitalize="none" spellcheck="false"></label>
@@ -4057,11 +4061,83 @@ const SP_U=SP_LES.map((L,ix)=>{const unit=ix+1;
   const uitleg=[{onderwerp:"Spellingregel: "+L.t,tekst:regel}];
   [...new Set(oef.map(x=>x.onderwerp))].forEach(o=>uitleg.push({onderwerp:o,tekst:o==="Meervoud"?SP_MV_UITLEG:o==="Enkelvoud"?SP_ENK_UITLEG:ru[o]||regel}));
   return{unit,lbl:L.lbl,tile:L.tile,titel:L.t,woorden,oefeningen:oef,uitleg}});
+/* ===== FRANS GRAMMATICA (contact 1–5), zelfde opbouw als spelling ===== */
+const FG_PERS=[["je","je"],["tu","tu"],["il","il"],["elle","elle"],["nous","nous"],["vous","vous"],["ils","ils"],["elles","elles"],["Papa","il"],["Sophie","elle"],["Papa et Paul","ils"],["Anne et Marie","elles"]];
+const FG_IRR={être:{je:"suis",tu:"es",il:"est",elle:"est",nous:"sommes",vous:"êtes",ils:"sont",elles:"sont"},avoir:{je:"ai",tu:"as",il:"a",elle:"a",nous:"avons",vous:"avez",ils:"ont",elles:"ont"},aller:{je:"vais",tu:"vas",il:"va",elle:"va",nous:"allons",vous:"allez",ils:"vont",elles:"vont"}};
+const FG_ER={je:"e",tu:"es",il:"e",elle:"e",nous:"ons",vous:"ez",ils:"ent",elles:"ent"};
+const fgVoc=s=>/^[aeiouéèêhâ]/i.test(s);
+function fgConj(inf,p){if(FG_IRR[inf])return FG_IRR[inf][p];
+  if(inf==="s'appeler"){return{je:"m'appelle",tu:"t'appelles",il:"s'appelle",elle:"s'appelle",nous:"nous appelons",vous:"vous appelez",ils:"s'appellent",elles:"s'appellent"}[p]}
+  return inf.slice(0,-2)+FG_ER[p]}
+const FG_VERBS=[["être","zijn",["à la maison","dans le séjour","content","prêt","à l'école","dans le garage","là","ici"]],["avoir","hebben",["un cadeau","un jeu","de la chance","un CD","un instant","une tablette","un frère","une sœur"]],["aller","gaan",["à la gare","à l'école","au magasin","à la maison","au cinéma","à la poste"]],
+  ["aimer","houden van",["la musique","le chocolat","l'école","les films","la danse"]],["habiter","wonen",["à Menin","à Courtrai","près de la poste","à Lille"]],["regarder","kijken",["un film","la télé","le cadeau"]],["adorer","dol zijn op",["la famille","les jeux vidéo","la musique moderne"]],["jouer","spelen",["sur la tablette","avec maman","dans le séjour"]],["s'appeler","heten",["Cyriel","Paul","Sophie"]]];
+function fgVervoeg(){const x=[];
+  FG_VERBS.forEach(([inf,nl,compl],vi)=>FG_PERS.forEach(([subj,p],pi)=>{
+    if(inf==="s'appeler"&&!["je","tu","il","elle"].includes(p))return;   // "Nous ___ Paul" klopt niet
+    let c=compl[(vi+pi)%compl.length];
+    if(inf==="être"&&/^(content|prêt)$/.test(c)&&!["je","tu","il"].includes(p))c="à la maison";   // geen bijvoeglijk nw. bij elle/meervoud (contente, prêts)
+    const form=fgConj(inf,p);
+    let zin,ans=form,uit;
+    if(p==="je"&&fgVoc(form)){zin=`J'___ ${c}. (${inf})`;uit=`je + klinker wordt j' : j'${form}`}
+    else zin=`${subj.charAt(0).toUpperCase()+subj.slice(1)} ___ ${c}. (${inf})`;
+    if(!uit)uit=(subj!==p?`${subj} = ${p} → `:"")+`${p} ${form}`+(FG_IRR[inf]?"":inf==="s'appeler"?"":` (stam ${inf.slice(0,-2)} + ${FG_ER[p]})`);
+    x.push(["Vervoegen",zin,ans,uit])}));
+  FG_VERBS.forEach(([inf,nl])=>x.push(["Infinitief",`Hoe zeg je '${nl}' in het Frans? (het hele werkwoord) ___`,inf,`${nl} = ${inf}`]));
+  return x}
+const FG_NOUNS=[["bureau","m"],["dîner","m"],["garage","m"],["instant","m"],["maman","f"],["papa","m"],["séjour","m"],["anniversaire","m"],["billet de cinéma","m"],["cadeau","m"],["CD","m"],["cinéma","m"],["jeu","m"],["jeu vidéo","m"],["film","m"],["classe","f"],["danse","f"],["fille","f"],["frère","m"],["garçon","m"],["poste","f"],["sœur","f"],["tablette","f"],["an","m"],["âge","m"],["chance","f"],["musique","f"],["école","f"],["gare","f"],["magasin","m"],["maison","f"],["livre","m"]];
+function fgLidwoord(){const x=[];
+  FG_NOUNS.forEach(([n,g])=>{const een=g==="m"?"un":"une",de=fgVoc(n)?"l'":g==="m"?"le":"la";
+    x.push(["un of une",`___ ${n}`,"",`${een} ${n} (${g==="m"?"mannelijk":"vrouwelijk"})`,["un","une"],g==="m"?0:1]);
+    x.push(["le, la of l'",`___${fgVoc(n)?"":" "}${n}`,"",fgVoc(n)?`l'${n}: voor een klinker of h wordt le/la → l'`:`${de} ${n} (${g==="m"?"mannelijk → le":"vrouwelijk → la"})`,["le","la","l'"],de==="le"?0:de==="la"?1:2])});
+  [["J'aime ___ musique.","la","na aimer/adorer: le, la, l' of les (niet un/une)"],["Il adore ___ famille.","la","na aimer/adorer: le, la, l'"],["Tu aimes ___ chocolat ?","le","le chocolat (mannelijk)"],["Elle aime ___ école.","l'","l'école: klinker → l'"],["Nous adorons ___ danse.","la","la danse"],["Vous aimez ___ cinéma ?","le","le cinéma"]].forEach(([z,a,u])=>x.push(["le, la of l'",z,"",u,["le","la","l'"],["le","la","l'"].indexOf(a)]));
+  return x}
+const FG_VW=["qui","quoi","où","comment","pourquoi","combien","quel"];
+const FG_VRAGEN=[["C'est ___ ? C'est un CD.","quoi","quoi = wat (een ding)"],["___ est là ? C'est Martine.","qui","qui = wie (een persoon)"],["Papa va ___ ? Il va à la gare.","où","où = waar (naartoe)"],["___ ça va ? Très bien, et toi ?","comment","comment = hoe"],["___ tu t'appelles ? Je m'appelle Paul.","comment","comment = hoe"],["Tu habites ___ ? J'habite à Menin.","où","où = waar"],["C'est ___ ? C'est papa.","qui","papa is een persoon → qui"],["Le cadeau est pour ___ ? Pour maman.","qui","maman is een persoon → qui"],["Papa aime ___ ? Il aime la musique.","quoi","de muziek is een ding → quoi"],["___ est-il content ? Il a un cadeau.","pourquoi","pourquoi = waarom"],["Tu es ___ ? Je suis dans le séjour.","où","où = waar"],["___ est dans le garage ? C'est Paul.","qui","Paul is een persoon → qui"],["Tu as ___ ? J'ai un jeu.","quoi","een spel is een ding → quoi"],["Vous êtes ___ à la maison ? Nous sommes cinq.","combien","combien = hoeveel"],["Tu as ___ âge ? J'ai onze ans.","quel","quel âge = welke leeftijd (hoe oud)"],["Tu regardes ___ ? Un film.","quoi","een film is een ding → quoi"],["Elle va ___ ? Elle va au magasin.","où","où = waar naartoe"],["___ tu es là ? Pour le dîner.","pourquoi","pourquoi = waarom"],["Le dîner est ___ ? Il est dans le séjour.","où","où = waar"],["Tu es dans ___ classe ? Je suis en sixième.","quelle","quelle classe (classe is vrouwelijk)"]];
+function fgVraag(){const x=FG_VRAGEN.map(([z,a,u],i)=>{const opts=[a];const pool=FG_VW.concat(["quelle"]).filter(o=>o!==a&&!(a==="quelle"&&o==="quel")&&!(a==="quel"&&o==="quelle"));
+    for(let k=0;opts.length<4;k++){const o=pool[(i*3+k*2)%pool.length];if(!opts.includes(o))opts.push(o)}
+    const sh=opts.map((o,k)=>[(k*7+i*3)%5,o]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);return["Vraagwoorden",z,"",u,sh,sh.indexOf(a)]});
+  [["wie","qui"],["wat","quoi"],["waar","où"],["hoe","comment"],["waarom","pourquoi"],["hoeveel","combien"]].forEach(([n,f])=>x.push(["Vraagwoorden",`Hoe zeg je '${n}' in het Frans? ___`,f,`${n} = ${f}`]));
+  return x}
+const FG_ZINNEN=[["Qui est là ?","C'est papa.","Il est papa.","Papa est là ?"],["Comment tu t'appelles ?","Je m'appelle Tom.","M'appelle Tom.","Je appelle Tom."],["Elle habite où ?","Elle habite à Menin.","Ella habite à Menin.","Il habite à Menin."],["C'est quoi ?","C'est un livre.","Il est un livre.","C'est qui un livre."],["Tu as quel âge ?","J'ai onze ans.","Je suis onze ans.","J'ai onze."],["Tu habites où ?","J'habite à Courtrai.","Je habite à Courtrai.","Tu habites à Courtrai."],["Tu vas où ?","Je vais à l'école.","Je va à l'école.","Tu vas à l'école."],["Ils sont où ?","Ils sont dans le séjour.","Ils est dans le séjour.","Ils ont dans le séjour."],["Vous êtes combien à la maison ?","Nous sommes quatre.","Nous avons quatre.","Vous êtes quatre."],["Tu aimes la musique ?","Oui, j'aime la musique.","Oui, j'aime un musique.","Oui, je aime la musique."],["Comment ça va ?","Ça va très bien, et toi ?","Ça va très bien, et moi ?","Il va très bien."],["Qu'est-ce que c'est ?","C'est un cadeau.","Qui est un cadeau.","Elle est un cadeau."],["Papa est content ?","Oui, il est content.","Oui, il a content.","Oui, elle est content."],["Vous avez un jeu ?","Oui, nous avons un jeu.","Oui, nous avez un jeu.","Oui, vous avons un jeu."],["Tu es dans quelle classe ?","Je suis en sixième.","J'ai en sixième.","Je suis sixième classe."],["Le dîner est prêt ?","Oui, il est prêt.","Oui, il a prêt.","Oui, le dîner prêt."],["Tu es sûr ?","Oui, je suis sûr.","Oui, j'ai sûr.","Oui, tu es sûr."],["Elles vont où ?","Elles vont au magasin.","Elles va au magasin.","Elles allez au magasin."],["Qui a un cadeau ?","C'est papa. Il a un cadeau.","Papa est un cadeau.","Il ont un cadeau."],["Tu aimes regarder un film ?","Oui, j'aime regarder un film.","Oui, j'aime regardes un film.","Oui, je regarder un film."]];
+function fgZin(){return FG_ZINNEN.map(([q,ok,b1,b2],i)=>{const o=[[ok,0],[b1,1],[b2,2]].sort((p,r)=>((p[1]*5+i)%3)-((r[1]*5+i)%3)).map(p=>p[0]);
+  return["Antwoord in een volledige zin",`${q}`,"",`Juist: ${ok}`,o,o.indexOf(ok)]})}
+const FG_GET=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf","vingt"];
+const FG_RAW=[
+ {lbl:"Vervoegen",t:"être, avoir, aller en -er-werkwoorden",opdr:"Luister en schrijf wat je hoort.",
+  w:"je suis|tu es|il est|nous sommes|vous êtes|ils sont|j'ai|tu as|il a|nous avons|vous avez|ils ont|je vais|tu vas|il va|nous allons|vous allez|ils vont|vous aimez|nous habitons|elles regardent|j'adore|il s'appelle|je m'appelle",
+  r:"<table class='small'><tr><th></th><th>être (zijn)</th><th>avoir (hebben)</th><th>aller (gaan)</th><th>aimer (houden van)</th></tr><tr><td>je / j'</td><td>suis</td><td>ai</td><td>vais</td><td>aime</td></tr><tr><td>tu</td><td>es</td><td>as</td><td>vas</td><td>aimes</td></tr><tr><td>il / elle</td><td>est</td><td>a</td><td>va</td><td>aime</td></tr><tr><td>nous</td><td>sommes</td><td>avons</td><td>allons</td><td>aimons</td></tr><tr><td>vous</td><td>êtes</td><td>avez</td><td>allez</td><td>aim<b>ez</b></td></tr><tr><td>ils / elles</td><td>sont</td><td>ont</td><td>vont</td><td>aiment</td></tr></table><br><b>-er-werkwoorden</b> (aimer, habiter, regarder, adorer, jouer): stam + <b>e, es, e, ons, ez, ent</b>.<br><b>vous</b> → bijna altijd <b>-ez</b>: vous aimez, vous allez, vous avez. (Uitzondering: vous êtes.)<br><b>je</b> + klinker → <b>j'</b>: j'ai, j'aime, j'habite, j'adore.<br>Papa = il, Sophie = elle, Papa et Paul = ils, Anne et Marie = elles.<br>s'appeler: je m'appelle, tu t'appelles, il s'appelle.",
+  x:fgVervoeg()},
+ {lbl:"Lidwoord",t:"un/une en le/la/l'",opdr:"Luister en schrijf het woord mét lidwoord.",
+  w:FG_NOUNS.map(([n,g])=>(g==="m"?"un ":"une ")+n).join("|"),
+  r:"Leer elk woord <b>mét zijn lidwoord</b>, want je kan niet raden of het mannelijk of vrouwelijk is.<br><b>Mannelijk</b>: un / le → un séjour, le magasin, un frère.<br><b>Vrouwelijk</b>: une / la → une sœur, la gare, la maison.<br>Begint het woord met een <b>klinker of h</b>? Dan wordt le/la → <b>l'</b>: l'école, l'anniversaire.<br>Na <b>aimer / adorer</b> gebruik je le, la, l', les: J'aime <b>la</b> musique. (niet: J'aime un CD.)",
+  x:fgLidwoord()},
+ {lbl:"Vraagwoorden",t:"qui, quoi, où, comment, pourquoi",opdr:"Luister en schrijf het vraagwoord of de vraag.",
+  w:"qui|quoi|où|comment|pourquoi|combien|quel|C'est qui?|C'est quoi?|Qu'est-ce que c'est?|Tu vas où?|Comment ça va?",
+  r:"<b>qui</b> = wie (een persoon): Qui est là ? C'est Martine.<br><b>quoi</b> = wat (een ding): C'est quoi ? C'est un CD.<br><b>où</b> = waar (naartoe): Tu vas où ?<br><b>comment</b> = hoe: Comment ça va ? Comment tu t'appelles ?<br><b>pourquoi</b> = waarom.<br><b>combien</b> = hoeveel: Vous êtes combien ?<br><b>quel / quelle</b> = welk(e): Tu as quel âge ? Tu es dans quelle classe ?<br>Tip: is het antwoord een <b>persoon</b> → qui. Is het een <b>ding</b> → quoi.",
+  x:fgVraag()},
+ {lbl:"Volledige zin",t:"Antwoorden in een volledige zin",w:"",
+  r:"Antwoord altijd met een <b>volledige zin</b>, met een onderwerp en een werkwoord.<br>Qui est là ? → <b>C'est</b> papa. (niet: Il est papa)<br>Comment tu t'appelles ? → <b>Je m'appelle</b> Lyenn. (vergeet <b>je</b> niet)<br>Tu as quel âge ? → <b>J'ai</b> onze ans. (in het Frans 'heb' je een leeftijd)<br>Elle habite où ? → <b>Elle</b> habite à Menin.<br>Kijk goed naar de vraag: tu → antwoord met <b>je</b>; vous → antwoord met <b>nous</b>.",
+  x:fgZin()},
+ {lbl:"Getallen",t:"0 tot 20",opdr:"Luister en schrijf het getal in letters.",
+  w:FG_GET.join("|"),
+  r:FG_GET.map((g,i)=>i+" = "+g).join(", ")+".<br>Let op: on<b>z</b>e, dou<b>z</b>e, trei<b>z</b>e, quator<b>z</b>e, quin<b>z</b>e, sei<b>z</b>e (met z!). 17, 18, 19 = dix-sept, dix-huit, dix-neuf (met een streepje).",
+  x:FG_GET.map((g,i)=>["Getallen",`${i} = ___ (schrijf in letters)`,g+(i===1?"|une":""),`${i} = ${g}`])},
+ {lbl:"Woordjes",t:"Moeilijke woorden (contact 1–5)",opdr:"Luister en schrijf het Franse woord.",
+  w:"bonjour|salut|au revoir|à bientôt|à demain|beaucoup|très|bien|déjà|voilà|ici|là|avec|pour|dans|aussi|encore|presque|près de|sûr|prêt|content|formidable|moderne|joyeux|merci|madame|monsieur|mademoiselle|sixième|la musique|un billet de cinéma|un anniversaire|une tablette|un garçon|une fille",
+  r:"Let op deze woorden:<br>musi<b>que</b> (niet musiq), pres<b>que</b> (bijna), beau<b>coup</b>, un <b>billet</b> de cinéma (een ticket), un anni<b>versaire</b>, une ta<b>blette</b>, un gar<b>ç</b>on (ç klinkt als s), une s<b>œ</b>ur.<br>Accenten tellen mee: très, déjà, voilà, là, sûr, prêt, sixième.",m:[]}];
+const FG_OPDR={"Vervoegen":"Vervoeg het werkwoord tussen haakjes.","Infinitief":"Schrijf het hele Franse werkwoord.","un of une":"Kies het juiste lidwoord.","le, la of l'":"Kies het juiste lidwoord.","Vraagwoorden":"Kies of schrijf het juiste vraagwoord.","Antwoord in een volledige zin":"Kies het juiste antwoord. Let op elk woordje.","Getallen":"Schrijf het getal in letters."};
+const FG_U=FG_RAW.map((L,ix)=>{const unit=ix+1;
+  const woorden=(L.w?L.w.split("|"):[]).filter(Boolean).map(a=>({en:a,nl:a,say:a,zin:"",alt:a.endsWith("?")?[a.replace(/\s*\?$/," ?"),a.slice(0,-1)]:[],opdr:L.opdr||""}));
+  const oef=(L.x||[]).map((x,i)=>x[4]?{id:"fg-"+unit+"-"+i,type:"mc",onderwerp:x[0],opdracht:FG_OPDR[x[0]]||"Kies.",zin:x[1],o:x[4],a:x[5],uitleg:x[3]||""}
+    :{id:"fg-"+unit+"-"+i,type:"typ",onderwerp:x[0],opdracht:FG_OPDR[x[0]]||"Vul aan.",zin:x[1],ans:x[2].split("|"),uitleg:x[3]||""});
+  const uitleg=[{onderwerp:"Regel: "+L.t,tekst:L.r}];[...new Set(oef.map(x=>x.onderwerp))].forEach(o=>uitleg.push({onderwerp:o,tekst:L.r}));
+  return{unit,lbl:L.lbl,titel:L.t,woorden,oefeningen:oef,uitleg}});
 const spSay=w=>w.say+(w.zin?". "+w.zin+" "+w.say+".":"");
 const unitLbl=u=>{const d=TL.data().find(x=>x.unit===+u);return d&&d.lbl?d.lbl:TL.deel+" "+u};
 
 const TAAL={
   spelling:{key:"sp",data:()=>SP_U,naam:"Spelling",vlag:"✏️",deel:"Les",delen:"lessen",stem:"nl-BE",pts:true,accent:false,auto:true,dictee:true,art:/^\B/},
+  fransgram:{key:"fg",data:()=>FG_U,naam:"Frans grammatica",vlag:"🇫🇷",deel:"Onderdeel",delen:"onderdelen",stem:"fr-FR",pts:true,accent:false,auto:true,dictee:true,art:/^\B/},
   engels:{key:"en",data:()=>EN_U,naam:"Engels",vlag:"🇬🇧",deel:"Unit",delen:"units",stem:"en-GB",pts:true,accent:false,auto:false,art:/^(to|a|an|the) /},
   italiaans:{key:"it",data:()=>IT_U,naam:"Italiaans",vlag:"🇮🇹",deel:"Les",delen:"lessen",stem:"it-IT",pts:false,accent:true,auto:true,art:/^(il|lo|la|i|gli|le|un|uno|una) |^(l|un)'/},
   latijntoets:{key:"lt",data:()=>LT_U,naam:"Latijn",vlag:"🏛️",deel:"Deel",delen:"delen",stem:"",pts:true,accent:false,auto:false,art:/^\B/}};
@@ -4085,7 +4161,7 @@ function enAnswers(w,dir){
   if(dir==="en")return String(w.nl).split(/\s*\/\s*/);                                   // vreemde taal gezien → Nederlands typen
   const main=w.inf?[w.inf]:String(w.en).split(/\s*\/\s*/);return main.concat(w.alt||[])}  // Nederlands gezien → vreemde taal typen
 function enCheckWord(w,dir,typed){const acc=enAnswers(w,dir);
-  if(dir==="dictee"){const n=s=>String(s??"").trim().replace(/\s+/g," ").toLowerCase(),u=n(typed);   // dictee: streng, elke letter, punt en trema telt
+  if(dir==="dictee"){const n=s=>String(s??"").trim().replace(/[’‘`´]/g,"'").replace(/\s+/g," ").toLowerCase(),u=n(typed);   // dictee: streng, elke letter, punt en trema telt
     if(acc.some(a=>n(a)===u))return{ok:true};return{ok:false,close:acc.some(a=>noAcc(n(a))===noAcc(u)||lev(n(a),u)<=1)}}
   if(dir==="en"){const u=nlNorm(typed);if(acc.some(a=>nlNorm(a)===u))return{ok:true};
     if(u.length>=5&&acc.some(a=>lev(nlNorm(a),u)<=1))return{ok:true,note:"tikfout"};return{ok:false}}
@@ -4172,7 +4248,7 @@ function renderEnSetup(){const e=enP();const units=TL.data().map(u=>u.unit);
   <div class="panel"><h2>${TL.vlag} ${TL.naam}</h2>
     <p class="muted">Kies de ${TL.delen} die je wilt oefenen.</p>
     <div class="choices" role="group" aria-label="${TL.delen}">${units.map(u=>`<button class="choice" data-en="unit|${u}" aria-pressed="${e.units.includes(u)}">${esc((TL.data().find(x=>x.unit===u)||{}).tile||unitLbl(u))}<small>${esc(enTitle(u))}</small></button>`).join("")}</div>
-    ${TL.dictee?`<div class="row"><button class="btn ghost small" data-en="allunits|1">Alle lessen</button><button class="btn ghost small" data-en="allunits|0">Geen</button></div>`:""}
+    ${TL.dictee?`<div class="row"><button class="btn ghost small" data-en="allunits|1">Alle ${TL.delen}</button><button class="btn ghost small" data-en="allunits|0">Geen</button></div>`:""}
     <p class="muted">Wat wil je doen?</p>
     <div class="choices" role="group" aria-label="Soort">
       <button class="choice" data-en="mode|woord" aria-pressed="${e.mode==="woord"}">${TL.dictee?"🔊 Dictee":"Woordjes en zinnen"}<small>${wordsN} ${TL.dictee?"woorden":"om te leren"}</small></button>
@@ -4181,8 +4257,8 @@ function renderEnSetup(){const e=enP();const units=TL.data().map(u=>u.unit);
       <button class="choice" data-en="mode|uitleg" aria-pressed="${e.mode==="uitleg"}">Uitleg lezen<small>de regels op een rij</small></button></div>
     ${TL.dictee&&e.mode==="woord"?`<p class="small muted">De gsm zegt het woord. Typ het woord zo juist mogelijk: elke letter, elk puntje en elk trema telt. Tik op 🔊 om het nog eens te horen.</p>
       <label class="small"><input type="checkbox" data-act="spslow" ${S.spSlow?"checked":""}> Trager voorlezen</label>`:""}
-    ${TL.dictee&&e.mode==="gram"?`<p class="small muted">Lees eerst de hele zin. Dan schrijf je het woord tussen haakjes in de juiste vorm (meervoud, enkelvoud, d/t …) of tik je de juiste woorden aan.</p>`:""}
-    ${TL.dictee&&e.mode==="toets"?`<p class="small muted">Een toets over de gekozen lessen: dictee en oefeningen door elkaar. Je ziet pas op het einde wat juist was en je krijgt een score op 10. Er is geen uitleg tijdens de toets.</p>
+    ${TL.dictee&&e.mode==="gram"?`<p class="small muted">${TL.key==="fg"?"Lees eerst de hele zin. Vervoeg het werkwoord, kies het lidwoord of het vraagwoord, of kies het juiste antwoord.":"Lees eerst de hele zin. Dan schrijf je het woord tussen haakjes in de juiste vorm (meervoud, enkelvoud, d/t …) of tik je de juiste woorden aan."}</p>`:""}
+    ${TL.dictee&&e.mode==="toets"?`<p class="small muted">Een toets over de gekozen ${TL.delen}: dictee en oefeningen door elkaar. Je ziet pas op het einde wat juist was en je krijgt een score op 10. Er is geen uitleg tijdens de toets.</p>
       <label class="small"><input type="checkbox" data-act="spslow" ${S.spSlow?"checked":""}> Trager voorlezen</label>`:""}
     ${e.mode==="woord"&&!TL.dictee?`<p class="muted">Richting</p><div class="choices" role="group" aria-label="Richting">
       ${[["en",TL.naam+" → Nederlands"],["ne","Nederlands → "+TL.naam],["mix","Door elkaar"]].map(([k,v])=>`<button class="choice" data-en="dir|${k}" aria-pressed="${e.dir===k}">${v}</button>`).join("")}</div>`:""}
@@ -4194,7 +4270,7 @@ function renderEnSetup(){const e=enP();const units=TL.data().map(u=>u.unit);
   </div>`}
 function renderEnUitleg(){const e=enP();
   $app.innerHTML=`${header()}<div class="panel"><h2>Uitleg</h2>
-  ${TL.data().filter(u=>e.units.includes(u.unit)).map(u=>`<h3>${esc(unitLbl(u.unit))} – ${esc(u.titel)}</h3>${u.uitleg.map(t=>`<details class="enuitleg"${TL.dictee&&t.onderwerp.startsWith("Spellingregel")?" open":""}><summary><b>${esc(t.onderwerp)}</b></summary><div class="hintbox">${t.tekst}</div>
+  ${TL.data().filter(u=>e.units.includes(u.unit)).map(u=>`<h3>${esc(unitLbl(u.unit))} – ${esc(u.titel)}</h3>${u.uitleg.map(t=>`<details class="enuitleg"${TL.dictee&&/^(Spellingregel|Regel)/.test(t.onderwerp)?" open":""}><summary><b>${esc(t.onderwerp)}</b></summary><div class="hintbox">${t.tekst}</div>
     ${enExs([u.unit],t.onderwerp).length?`<button class="btn small" data-en="topic|${u.unit}|${esc(t.onderwerp)}">Oefen dit onderwerp</button>`:""}</details>`).join("")}`).join("")}
   <div class="row"><button class="btn ghost" data-en="back|">Terug</button></div></div>`}
 function renderEnQ(){const E=S.en,C=E.cur,it=C.it,main=E.items.filter(x=>!x.retry),doneMain=E.done.filter(x=>!x.retry);
@@ -4239,7 +4315,7 @@ function renderEnQ(){const E=S.en,C=E.cur,it=C.it,main=E.items.filter(x=>!x.retr
 function renderEnSum(){const E=S.en,d=E.done.filter(x=>!x.retry),ok=d.filter(x=>x.ok).length,bad=d.filter(x=>!x.ok);
   const score=d.length?Math.round(ok/d.length*20)/2:0;
   $app.innerHTML=`${header()}<div class="panel"><h2>${E.toets?"📝 Toets klaar":ok===d.length&&d.length?"🎉 Alles juist!":"Klaar!"}</h2><p class="big2">${ok} van ${d.length} juist</p>
-  ${E.toets?`<p class="big2">Score: ${String(score).replace(".",",")} / 10</p><p class="muted">${score>=9?"Schitterend! 🏆":score>=7?"Goed gedaan! Kijk de fouten hieronder nog eens na.":score>=5?"Net gelukt. Oefen de lessen met fouten nog eens apart.":"Oefen de lessen eerst nog eens apart, en probeer de toets dan opnieuw."}</p>`:""}
+  ${E.toets?`<p class="big2">Score: ${String(score).replace(".",",")} / 10</p><p class="muted">${score>=9?"Schitterend! 🏆":score>=7?"Goed gedaan! Kijk de fouten hieronder nog eens na.":score>=5?`Net gelukt. Oefen de ${TL.delen} met fouten nog eens apart.`:`Oefen de ${TL.delen} eerst nog eens apart, en probeer de toets dan opnieuw.`}</p>`:""}
   ${bad.length?`<h3>Hier let je nog op</h3><ul>${bad.map(b=>`<li>${E.toets&&b.typed?`<span class="strike">${esc(b.typed)}</span> · `:""}${b.it.kind==="w"?`${esc(b.it.dir==="dictee"?"🔊 "+(b.it.w.zin||b.it.w.say):b.it.dir==="en"?b.it.w.en:b.it.dir==="past"?"past van "+(b.it.w.inf||b.it.w.en):b.it.w.nl)} → <b>${esc(enAnswers(b.it.w,b.it.dir).join(" / "))}</b>`
     :`${enGap(b.it.x.zin)} → <b>${esc(b.it.x.o?b.it.x.o[b.it.x.a]:b.it.x.ans[0])}</b>`}</li>`).join("")}</ul>`:""}
   <div class="row"><button class="btn sun" data-en="start|${esc(E.topic)}">Nog een ronde</button><button class="btn ghost" data-en="back|">Andere keuze</button><button class="btn ghost" data-act="menu">Naar het menu</button></div></div>`}
@@ -4338,6 +4414,7 @@ document.addEventListener("click",e=>{
     case"engels":TL=TAAL.engels;S.view="en_set";render();break;
     case"italiaans":TL=TAAL.italiaans;S.view="en_set";render();break;
     case"spelling":TL=TAAL.spelling;S.view="en_set";render();break;
+    case"fransgram":TL=TAAL.fransgram;S.view="en_set";render();break;
     case"latijntoets":TL=TAAL.latijntoets;S.view="en_set";render();break;
     case"wiskunde":WI_BANK="wiskunde";S.view="wiset";render();break;
     case"wiskunde6":WI_BANK="wiskunde6";S.view="wiset";render();break;
