@@ -168,6 +168,8 @@ table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:ta
 th{text-align:left;font-weight:500;color:var(--muted);font-size:14px;padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
 td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
 td.num,th.num{text-align:right}
+.frcombo .btn{display:block;width:100%;margin-top:8px;text-align:left}.frcombo .btn .small{display:block;font-weight:400}
+.modgroep{margin:10px 0 2px}
 .bar{height:10px;border-radius:6px;background:var(--surface-2);min-width:90px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--leaf)}
 details summary{cursor:pointer}
@@ -1601,7 +1603,11 @@ function renderMenu(){
       <p class="muted small">${kgEdition()!=="koala"?"Oefenvragen op Wallabie-niveau met uitleg, en proefwedstrijden met de echte boekjes.":"Reken-, denk- en puzzelvragen en proefwedstrijden zoals bij de Koala-wedstrijd."}</p>
       <span class="pill ${total?"ok":""}">${total?`${total} vragen gemaakt · ${Math.round(ok/total*100)}% juist`:"Nog niet geoefend"}</span>
     </button>`:""}
-    ${has("frans")?`<button class="tile live" data-act="frans">
+    ${has("frans")&&has("fransgram")?(()=>{const g=S.progress.fg||{},n=Object.values(g.x||{}).reduce((s,x)=>s+x.n,0)+Object.values(g.w||{}).reduce((s,x)=>s+x.n,0);
+      return`<div class="tile live frcombo"><span class="lzico" aria-hidden="true">🇫🇷</span><h3>Frans</h3><p class="muted small">Kies wat je wil oefenen:</p>
+      <button class="btn ghost" data-act="frans">📖 Woordjes <span class="small muted">${frN?`${frN} geoefend · ${Math.round(frOk/frN*100)}% juist`:"nog niet geoefend"}</span></button>
+      <button class="btn ghost" data-act="fransgram">✏️ Grammatica <span class="small muted">${n?n+" vragen geoefend":"nog niet geoefend"}</span></button></div>`})():""}
+    ${has("frans")&&!has("fransgram")?`<button class="tile live" data-act="frans">
       <svg class="ico" viewBox="0 0 54 54" aria-hidden="true"><rect x="3" y="3" width="48" height="48" rx="12" fill="var(--surface-2)"/><rect x="12" y="15" width="10" height="24" fill="var(--fig-c)"/><rect x="22" y="15" width="10" height="24" fill="var(--fig-bg)" stroke="var(--line)"/><rect x="32" y="15" width="10" height="24" fill="var(--bad)"/></svg>
       <h3>Frans</h3><p class="muted small">Woordjes en zinnetjes uit Passe-Partout 5, per contact.</p>
       <span class="pill ${frN?"ok":""}">${frN?`${frN} woordjes geoefend · ${Math.round(frOk/frN*100)}% juist`:"Nog niet geoefend"}</span>
@@ -1622,7 +1628,7 @@ function renderMenu(){
       <span class="pill ${Object.keys((S.progress.fl&&S.progress.fl.done)||{}).length?"ok":""}">${Object.keys((S.progress.fl&&S.progress.fl.done)||{}).length?`${Object.keys(S.progress.fl.done).length} teksten beluisterd`:"Nog niet geoefend"}</span></button>`:""}
     ${has("italiaans")?`<button class="tile live" data-act="italiaans"><span class="lzico" aria-hidden="true">🇮🇹</span><h3>Italiaans</h3><p class="muted small">Voor op reis: woorden, zinnen en uitspraak, les per les.</p>
       <span class="pill ${Object.keys((S.progress.it&&S.progress.it.w)||{}).length?"ok":""}">${Object.keys((S.progress.it&&S.progress.it.w)||{}).length+Object.keys((S.progress.it&&S.progress.it.x)||{}).length?`${Object.values((S.progress.it&&S.progress.it.w)||{}).reduce((s,x)=>s+x.n,0)+Object.values((S.progress.it&&S.progress.it.x)||{}).reduce((s,x)=>s+x.n,0)} vragen geoefend`:"Nog niet geoefend"}</span></button>`:""}
-    ${has("fransgram")?(()=>{const g=S.progress.fg||{},n=Object.values(g.x||{}).reduce((s,x)=>s+x.n,0)+Object.values(g.w||{}).reduce((s,x)=>s+x.n,0);
+    ${has("fransgram")&&!has("frans")?(()=>{const g=S.progress.fg||{},n=Object.values(g.x||{}).reduce((s,x)=>s+x.n,0)+Object.values(g.w||{}).reduce((s,x)=>s+x.n,0);
       return`<button class="tile live" data-act="fransgram"><span class="lzico" aria-hidden="true">🇫🇷</span><h3>Frans grammatica</h3><p class="muted small">Vervoegen, un/une en le/la, vraagwoorden, antwoorden in een zin, getallen en dictee.</p>
       <span class="pill ${n?"ok":""}">${n?n+" vragen geoefend":"Nog niet geoefend"}</span></button>`})():""}
     ${has("spelling")?`<button class="tile live" data-act="spelling"><span class="lzico" aria-hidden="true">✏️</span><h3>Spelling en dictee</h3><p class="muted small">Luister naar een woord en schrijf het juist. Meervoud en enkelvoud in zinnen.</p>
@@ -3644,7 +3650,8 @@ async function saveOuder(f,self){
   if(self&&pin)S.pin=pin;editOuder=null;await openParent(S.pin,S.puser);if(!(fd.get("invite")))flash("Opgeslagen.");
 }
 
-const MODULES=[["kangoeroe","Kangoeroe Koala (lager)"],["wallabie","Kangoeroe Wallabie (1ste-2de sec.)"],["frans","Frans"],["lezen","Lezen"],["begrijpend","Begrijpend lezen"],["latijn","Latijn"],["fransluisteren","Frans luisteren"],["wiskunde","Wiskunde (rekenen met letters)"],["wiskunde6","Wiskunde 6de leerjaar (per hoofdstuk)"],["engels","Engels (New Ace 2.1)"],["italiaans","Italiaans (beginners, op reis)"],["spelling","Spelling en dictee (Nederlands)"],["fransgram","Frans grammatica (contact 1–5)"],["geenpunten","Geen punten en beloningen"]];
+const MODULES=[["frans","Frans woordjes (Passe-Partout 5)","lager"],["fransgram","Frans grammatica (contact 1–5)","lager"],["spelling","Spelling en dictee (Nederlands)","lager"],["lezen","Lezen (hardop)","lager"],["wiskunde6","Wiskunde 6de leerjaar (per hoofdstuk)","lager"],["fransluisteren","Frans luisteren","mid"],["latijn","Latijn","mid"],["wiskunde","Wiskunde (rekenen met letters)","mid"],["engels","Engels (New Ace 2.1)","mid"],["kangoeroe","Kangoeroe Koala (lager)","alg"],["wallabie","Kangoeroe Wallabie (1ste–2de sec.)","alg"],["begrijpend","Begrijpend lezen","alg"],["italiaans","Italiaans (beginners, op reis)","alg"],["geenpunten","Geen punten en beloningen","alg"]];
+const MOD_GROEP=[["lager","Lager onderwijs (5de–6de leerjaar)"],["mid","Middelbaar (1ste–2de jaar)"],["alg","Voor iedereen"]];
 function kidsPanel(P){
   const row=(k,asForm)=>asForm?`<form class="kidform" data-kid="${esc(editKid)}">
       <label>Gebruikersnaam<input name="id" value="${esc(k.id)}" autocapitalize="none" spellcheck="false"></label>
@@ -3653,7 +3660,7 @@ function kidsPanel(P){
       <label>Code<input name="code" inputmode="numeric" autocomplete="off" value="${esc(k.code||"")}" placeholder="4 tot 8 cijfers"></label>
       <label>AVI-niveau (lezen)<select name="avi">${AVI_LEVELS.map(a=>`<option ${a===(k.avi||"E5")?"selected":""}>${a}</option>`).join("")}</select></label>
       ${S.parent.me.admin&&editKid==="__new"&&S.parent.ouders.some(o=>o.rol!=="admin")?`<label>Ouder<select name="ouder"><option value="">(geen)</option>${S.parent.ouders.filter(o=>o.rol!=="admin").map(o=>`<option value="${esc(o.id)}">${esc(o.naam)}</option>`).join("")}</select></label>`:""}
-      <fieldset class="mods"><legend>Vakken</legend>${MODULES.map(([m,n])=>`<label class="row small"><input type="checkbox" name="mod" value="${m}" ${(k.modules||["kangoeroe","frans","lezen","begrijpend"]).includes(m)?"checked":""}> ${n}</label>`).join("")}</fieldset>
+      <fieldset class="mods"><legend>Vakken</legend>${MOD_GROEP.map(([gk,gn])=>`<p class="small muted modgroep"><b>${gn}</b></p>`+MODULES.filter(x=>x[2]===gk).map(([m,n])=>`<label class="row small"><input type="checkbox" name="mod" value="${m}" ${(k.modules||["kangoeroe","frans","lezen","begrijpend"]).includes(m)?"checked":""}> ${n}</label>`).join("")).join("")}</fieldset>
       <div class="row"><button class="btn small" type="submit">Opslaan</button><button class="btn ghost small" type="button" data-act="kidcancel">Annuleren</button></div>
       <p class="small muted kidmsg"></p></form>`
     :`<tr><td><b>${esc(k.id)}</b></td><td>${esc(k.name)}</td><td>${esc(k.grade)}</td><td>${k.hasCode?(k.code?`<button class="btn ghost small codebtn" data-showcode="${esc(k.code)}">•••• toon</button>`:`<span class="pill ok">code ingesteld</span>`):`<span class="pill bad">nog geen code</span>`}</td><td class="small">${(k.modules||[]).map(m=>(MODULES.find(x=>x[0]===m)||[m,m])[1]).join(", ")}</td><td>${esc(k.avi||"E5")}</td>${S.parent.me.admin?`<td class="small">${esc((k.ouders||[]).join(", ")||"–")}</td>`:""}<td><button class="btn ghost small" data-kidedit="${esc(k.id)}">Wijzigen</button></td></tr>`;
