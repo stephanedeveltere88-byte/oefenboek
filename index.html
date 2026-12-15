@@ -1373,18 +1373,22 @@ function bonusLoad(force){if(!S.profile||!BONUS_KIDS.includes(String(S.profile.i
   apiGet({action:"mijnbonus",id:S.profile.id,code:S.code}).then(r=>{if(r&&r.ok&&r.bonus)bonusSet(r.bonus)}).catch(()=>{})}
 function bonusSet(b){const old=JSON.stringify(S.bonus||null);S.bonus=b;if(JSON.stringify(b)!==old&&S.view==="menu")render()}
 function bonusPanel(){
-  bonusLoad();const b=S.bonus;if(!b||!S.profile||!BONUS_KIDS.includes(String(S.profile.id).toLowerCase()))return"";
-  const d=b.doel,fm=Math.min(1,b.min/d.min),fv=Math.min(1,b.vragen/d.vragen),fj=b.vragen?Math.min(1,b.juist/d.juist):0;
-  const pct=Math.round(Math.min(fm,fv,fj)*100),tijd=t=>new Date(t).toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"});
-  const extra=b.extra>=60?`${Math.floor(b.extra/60)} u ${b.extra%60?b.extra%60+" min":""}`.trim():b.extra+" min";
-  if(b.gegeven)return`<div class="panel weekgoal compact reached"><b>📱 Bonustijd</b><p class="small">✅ Je kreeg <b>+${extra}</b> extra schermtijd om ${tijd(b.gegeven)}. Goed gewerkt!</p></div>`;
-  if(b.fout)return`<div class="panel weekgoal compact reached"><b>📱 Bonustijd</b><p class="small">🎉 Verdiend! Automatisch geven lukte niet; je ouders hebben een bericht gekregen.</p></div>`;
-  if(b.verdiend)return`<div class="panel weekgoal compact reached"><b>📱 Bonustijd</b><p class="small">🎉 Verdiend: <b>+${extra}</b>! Binnen een kwartiertje staat de extra tijd op je gsm.</p></div>`;
-  const ok=(f,t)=>`<span class="small">${f>=1?"✅":"⬜"} ${t}</span>`;
-  return`<div class="panel weekgoal compact">
-    <div class="spread"><b>📱 Bonustijd vandaag: +${extra}</b><span class="small muted">${pct}%</span></div>
+  bonusLoad();const b=S.bonus;if(!b||b.punten===undefined||!S.profile||!BONUS_KIDS.includes(String(S.profile.id).toLowerCase()))return"";
+  const pct=Math.min(100,Math.round(b.punten/b.doel*100)),tijd=t=>new Date(t).toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"});
+  const nog=Math.max(0,b.doel-b.punten),juistOk=!b.punten||b.juist>=b.doelJuist;
+  const hint=nog>0?(juistOk?"":`<p class="small">⚠️ Let op: nu ${b.juist}% juist, je hebt minstens ${b.doelJuist}% nodig.</p>`)
+    :!juistOk?`<p class="small">Bijna! Nog een paar juiste antwoorden: nu ${b.juist}% juist, minstens ${b.doelJuist}% nodig.</p>`
+    :b.klokOver>0?`<p class="small">Bijna! Werk nog minstens ${b.klokOver} min verder.</p>`:"";
+  const spaar=!b.spaar?"":b.gevraagd?`<p class="small">⏳ Aangevraagd om ${tijd(b.gevraagd)}: <b>${b.vraag||15} min</b>. Binnen een kwartiertje staat het op je gsm.${b.spaar>(b.vraag||15)?` Daarna heb je nog ${b.spaar-(b.vraag||15)} min gespaard.`:""}</p>`
+    :`<div class="spread"><span>🎁 Gespaard: <b>${b.spaar} min</b></span><button class="btn sun small" data-act="bonusvraag">Gebruik ${Math.min(15,b.spaar)} min</button></div>
+      <p class="small muted">Je krijgt telkens 15 min. Vraag ze pas aan als je ze meteen wil gebruiken: ze tellen af vanaf het moment dat ze op je gsm staan. Na 21 u wordt geen bonustijd meer gegeven en gespaarde minuten vervallen om middernacht.</p>`;
+  const fout=b.fout&&!b.gevraagd?`<p class="small muted">Je vorige aanvraag lukte niet automatisch; je ouders kregen een bericht.</p>`:"";
+  return`<div class="panel weekgoal compact ${b.spaar?"reached":""}">
+    <div class="spread"><b>📱 Bonustijd: nog ${nog} punten tot +${b.volgende} min</b><span class="small muted">${b.gegeven?`vandaag al +${b.gegeven} min`:""}</span></div>
     <div class="goalbar"><i style="width:${pct}%"></i></div>
-    <div class="spread">${ok(fm,`${b.min} / ${d.min} min oefenen`)}${ok(fv,`${b.vragen} / ${d.vragen} vragen`)}${ok(b.vragen?fj:0,`${b.vragen?b.juist:0}% juist (min. ${d.juist}%)`)}</div></div>`;
+    <div class="spread"><span class="small">${b.punten} / ${b.doel} punten</span><span class="small">${b.punten?b.juist+"% juist":""}</span><button class="link small" data-act="bonusinfo">Hoe verdien ik punten?</button></div>
+    ${S.bonusInfo?`<p class="small muted">Je krijgt punten voor elk antwoord dat <b>meteen juist</b> is: 1 punt voor een woordje of dictee-woord, 1½ voor een zin-oefening, 3 voor Kangoeroe, wiskunde of begrijpend lezen. Fouten, gokken, "Ik had het toch juist" en dezelfde vraag opnieuw tellen niet. De eerste ${b.doel} punten van de dag geven +30 min, daarna geeft elke ${b.doel} punten +15 min.</p>`:""}
+    ${hint}${spaar}${fout}</div>`;
 }
 
 /* ============================================================
@@ -4499,6 +4503,8 @@ document.addEventListener("click",e=>{
     case"frwrong2":frStart(frWrongItems());break;
     case"lawrong":{const it=laWrongItems();if(it.length){S.la={id:S.profile.id+"-la-"+Date.now(),items:it,pos:0,done:[]};laShow()}break}
     case"frans":S.view="frset";render();break;
+    case"bonusinfo":S.bonusInfo=!S.bonusInfo;render();break;
+    case"bonusvraag":if(S.bonusBusy)break;S.bonusBusy=true;apiGet({action:"bonusVraag",id:S.profile.id,code:S.code}).then(r=>{S.bonusBusy=false;if(r&&r.ok&&r.bonus)bonusSet(r.bonus);else flash("Aanvragen lukte niet. Probeer het zo meteen opnieuw.")}).catch(()=>{S.bonusBusy=false;flash("Geen internet? Probeer het zo meteen opnieuw.")});break;
     case"frrange":FR.range=FR.range?null:{start:null};renderFrSetup();break;
     case"frstart":frStart();break;
     case"frdunno":frCheck(null);break;
