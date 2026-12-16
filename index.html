@@ -1387,7 +1387,7 @@ function bonusPanel(){
     <div class="spread"><b>📱 Bonustijd: nog ${nog} punten tot +${b.volgende} min</b><span class="small muted">${b.gegeven?`vandaag al +${b.gegeven} min`:""}</span></div>
     <div class="goalbar"><i style="width:${pct}%"></i></div>
     <div class="spread"><span class="small">${b.punten} / ${b.doel} punten</span><span class="small">${b.punten?b.juist+"% juist":""}</span><button class="link small" data-act="bonusinfo">Hoe verdien ik punten?</button></div>
-    ${S.bonusInfo?`<p class="small muted">Je krijgt punten voor elk antwoord dat <b>meteen juist</b> is: 1 punt voor een woordje of dictee-woord, 1½ voor een zin-oefening, 3 voor Kangoeroe, wiskunde of begrijpend lezen. Fouten, gokken, "Ik had het toch juist" en dezelfde vraag opnieuw tellen niet. De eerste ${b.doel} punten van de dag geven +30 min, daarna geeft elke ${b.doel} punten +15 min.</p>`:""}
+    ${S.bonusInfo?`<p class="small muted">Je krijgt punten voor elk antwoord dat <b>meteen juist</b> is: 1 punt voor een woordje of dictee-woord, 1½ voor een zin-oefening, 3 voor Kangoeroe, wiskunde of begrijpend lezen. Fouten, "Ik had het toch juist" en dezelfde vraag opnieuw tellen niet. Bij meerkeuzevragen telt een juist antwoord pas als je minstens 8 seconden nadenkt: gokken loont dus niet. Per blok werk je ook minstens 10 minuten. De eerste ${b.doel} punten van de dag geven +30 min, daarna geeft elke ${b.doel} punten +15 min.</p>`:""}
     ${hint}${spaar}${fout}</div>`;
 }
 
