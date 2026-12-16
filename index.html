@@ -1379,9 +1379,9 @@ function bonusPanel(){
   const hint=nog>0?(juistOk?"":`<p class="small">⚠️ Let op: nu ${b.juist}% juist, je hebt minstens ${b.doelJuist}% nodig.</p>`)
     :!juistOk?`<p class="small">Bijna! Nog een paar juiste antwoorden: nu ${b.juist}% juist, minstens ${b.doelJuist}% nodig.</p>`
     :b.klokOver>0?`<p class="small">Bijna! Werk nog minstens ${b.klokOver} min verder.</p>`:"";
-  const spaar=!b.spaar?"":b.gevraagd?`<p class="small">⏳ Aangevraagd om ${tijd(b.gevraagd)}: <b>${b.vraag||15} min</b>. Binnen een kwartiertje staat het op je gsm.${b.spaar>(b.vraag||15)?` Daarna heb je nog ${b.spaar-(b.vraag||15)} min gespaard.`:""}</p>`
-    :`<div class="spread"><span>🎁 Gespaard: <b>${b.spaar} min</b></span><button class="btn sun small" data-act="bonusvraag">Gebruik ${Math.min(15,b.spaar)} min</button></div>
-      <p class="small muted">Je krijgt telkens 15 min. Vraag ze pas aan als je ze meteen wil gebruiken: ze tellen af vanaf het moment dat ze op je gsm staan. Na 21 u wordt geen bonustijd meer gegeven en gespaarde minuten vervallen om middernacht.</p>`;
+  const spaar=!b.spaar?"":b.gevraagd?`<p class="small">⏳ Aangevraagd om ${tijd(b.gevraagd)}: <b>${b.vraag||15} min</b>. Binnen enkele minuten staat het op je gsm.${b.spaar>(b.vraag||15)?` Daarna heb je nog ${b.spaar-(b.vraag||15)} min gespaard.`:""}</p>`
+    :`<div class="spread"><span>🎁 Gespaard: <b>${b.spaar} min</b></span></div><p class="small" style="margin:6px 0 2px">Hoeveel wil je nu gebruiken?</p><div class="row" style="flex-wrap:wrap;gap:6px">${Array.from({length:Math.max(1,Math.floor(b.spaar/15))},(_,i)=>Math.min((i+1)*15,b.spaar)).map(m=>`<button class="btn sun small" data-act="bonusvraag" data-min="${m}">${m} min</button>`).join("")}</div>
+      <p class="small muted">Vraag je minuten pas aan als je ze meteen wil gebruiken: ze tellen af vanaf het moment dat ze op je gsm staan. Na 21 u wordt geen bonustijd meer gegeven en gespaarde minuten vervallen om middernacht.</p>`;
   const fout=b.fout&&!b.gevraagd?`<p class="small muted">Je vorige aanvraag lukte niet automatisch; je ouders kregen een bericht.</p>`:"";
   return`<div class="panel weekgoal compact ${b.spaar?"reached":""}">
     <div class="spread"><b>📱 Bonustijd: nog ${nog} punten tot +${b.volgende} min</b><span class="small muted">${b.gegeven?`vandaag al +${b.gegeven} min`:""}</span></div>
@@ -4504,7 +4504,7 @@ document.addEventListener("click",e=>{
     case"lawrong":{const it=laWrongItems();if(it.length){S.la={id:S.profile.id+"-la-"+Date.now(),items:it,pos:0,done:[]};laShow()}break}
     case"frans":S.view="frset";render();break;
     case"bonusinfo":S.bonusInfo=!S.bonusInfo;render();break;
-    case"bonusvraag":if(S.bonusBusy)break;S.bonusBusy=true;apiGet({action:"bonusVraag",id:S.profile.id,code:S.code}).then(r=>{S.bonusBusy=false;if(r&&r.ok&&r.bonus)bonusSet(r.bonus);else flash("Aanvragen lukte niet. Probeer het zo meteen opnieuw.")}).catch(()=>{S.bonusBusy=false;flash("Geen internet? Probeer het zo meteen opnieuw.")});break;
+    case"bonusvraag":if(S.bonusBusy)break;S.bonusBusy=true;apiGet({action:"bonusVraag",id:S.profile.id,code:S.code,min:t.dataset.min||15}).then(r=>{S.bonusBusy=false;if(r&&r.ok&&r.bonus)bonusSet(r.bonus);else flash("Aanvragen lukte niet. Probeer het zo meteen opnieuw.")}).catch(()=>{S.bonusBusy=false;flash("Geen internet? Probeer het zo meteen opnieuw.")});break;
     case"frrange":FR.range=FR.range?null:{start:null};renderFrSetup();break;
     case"frstart":frStart();break;
     case"frdunno":frCheck(null);break;
